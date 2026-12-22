@@ -46,7 +46,7 @@ def main():
     for ref in re.findall(r"^\s*(?:-\s*)?uses: ([^\s#]+)", workflow, re.MULTILINE):
         assert re.fullmatch(r"[A-Za-z0-9_./-]+@[0-9a-f]{40}", ref), "unpinned CI action"
     pinned = re.search(r"^\s+IU_WS6_UPDATER_COMMIT: '([0-9a-f]{40})'$", workflow, re.MULTILINE)
-    assert pinned and pinned.group(1) == "5741d48d94f6fe7c6727f637ea32667860882dfd", "Updater source pin not finalized"
+    assert pinned and pinned.group(1) == "6843a2b2c94cc380d46f9b9dd6fca6f2c3e54c8c", "Updater source pin not finalized"
     print(git("log", "-1", "--format=WS6 tested commit: %H%nWS6 tested tree: %T").decode().strip())
     print(f"WS6 exact source boundary: PASS added={len(manifest['new'])} metadata=1; all legacy source/pins preserved")
 

@@ -50,17 +50,22 @@ def main():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+    capture_spec = importlib.util.spec_from_file_location(
+        "ws602_required", ROOT / "tools/tests/test_v3_release_capture_metadata.py")
+    capture = importlib.util.module_from_spec(capture_spec)
+    capture_spec.loader.exec_module(capture)
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(capture))
     result = unittest.TextTestRunner(verbosity=2, resultclass=Events).run(suite)
     pathlib.Path(sys.argv[1]).write_text(json.dumps(result.events, indent=2) + "\n", encoding="utf-8")
     required = (ROOT / "tools/ws6-required-tests.txt").read_text().splitlines()
     for name in required:
         assert sum(e["Test"] == name and e["Action"] == "run" for e in result.events) == 1
         assert sum(e["Test"] == name and e["Action"] == "pass" for e in result.events) == 1
-    assert len(required) == 5 and result.testsRun == 5
+    assert len(required) == 7 and len(set(required)) == 7 and result.testsRun == 7
     assert sum(e["Action"] == "subpass" for e in result.events) == 18
     assert not result.skipped and not result.failures and not result.errors
     assert not any(e["Action"] in {"skip", "fail"} for e in result.events)
-    print("WS6 required roots PASS roots=5 vector_subcases=18 Skip=0 Fail=0")
+    print("WS6 required roots PASS roots=7 vector_subcases=18 Skip=0 Fail=0")
 
 
 if __name__ == "__main__":

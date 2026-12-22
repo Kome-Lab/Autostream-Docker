@@ -13,6 +13,7 @@ import subprocess
 import sys
 
 PROFILE = "IU-WS6-01/RELEASE-RETURN/1"
+CAPTURE_PROFILE = "IU-WS6-02/PRESERVATION-METADATA/1"
 CONTRACTS_COMMIT = "d32ea3514b1c1010391caae0348b0ff9e751f447"
 STATUS_KIND = {"StructurallyCoherent": "STRUCTURALLY_COHERENT",
                "NeedsEvidence": "NEEDS_EVIDENCE", "NeedsDecision": "NEEDS_DECISION",
@@ -68,7 +69,43 @@ class Evaluator:
         if len(data) > max_bytes:
             raise ValueError("descriptor_budget_exceeded")
         result = self._invoke(["--max-input-bytes", str(max_bytes), "--max-depth", str(max_depth)], data)
-        if result.get("profile") != PROFILE or result.get("contracts_commit") != CONTRACTS_COMMIT:
+        return self._validate_result(result)
+
+    def evaluate_capture(self, capture, max_bytes, max_depth):
+        if max_bytes <= 0 or max_depth <= 0:
+            raise ValueError("explicit_transport_budgets_required")
+        data = json.dumps(capture, allow_nan=False, separators=(",", ":")).encode("utf-8")
+        if len(data) > max_bytes:
+            raise ValueError("capture_budget_exceeded")
+        result = self._invoke(["--capture-metadata", "--max-input-bytes", str(max_bytes),
+                               "--max-depth", str(max_depth)], data)
+        if not isinstance(result, dict) or result.get("profile") != CAPTURE_PROFILE:
+            raise ValueError("capture_profile_mismatch")
+        for field in ("authorizes_mutation", "reusable_for_commit", "production_qualified",
+                      "common_restore_freshness_proven"):
+            if result.get(field) is not False:
+                raise ValueError("capture_result_cannot_authorize")
+        state = result.get("state")
+        reason = result.get("reason")
+        reasons = {"NOT_OBSERVED": {"CAPTURE_UNAVAILABLE", "CAPTURE_PROFILE_UNVERIFIED",
+                                    "CAPTURE_FIELDS_MISSING_OR_INVALID"},
+                   "CONFLICT": {"CAPTURE_FRAME_CHANGED", "CAPTURE_BINDING_MISMATCH",
+                                "EXISTING_CAPTURE_TUPLE_MISMATCH"},
+                   "OBSERVED_METADATA": {"SUBMITTED_CAPTURE_FRAME_STABLE"}}
+        if not isinstance(state, str) or not isinstance(reason, str) or reason not in reasons.get(state, set()):
+            raise ValueError("capture_result_invalid")
+        expected_fields = {"profile", "state", "reason", "authorizes_mutation", "reusable_for_commit",
+                           "production_qualified", "common_restore_freshness_proven"}
+        if state == "OBSERVED_METADATA":
+            expected_fields.add("requirements")
+            self._validate_result(result.get("requirements"))
+        if result.keys() != expected_fields:
+            raise ValueError("capture_fields_invalid")
+        return result
+
+    @staticmethod
+    def _validate_result(result):
+        if not isinstance(result, dict) or result.get("profile") != PROFILE or result.get("contracts_commit") != CONTRACTS_COMMIT:
             raise ValueError("result_profile_mismatch")
         if result.get("status") not in STATUS_KIND or result.get("return_scenario") not in {
                 "RET-S1", "RET-S2", "RET-S3", "RET-S4", "RET-S5"}:
@@ -90,13 +127,15 @@ def main():
     parser.add_argument("--updater-commit", required=True)
     parser.add_argument("--max-input-bytes", required=True, type=int)
     parser.add_argument("--max-depth", required=True, type=int)
+    parser.add_argument("--capture-metadata", action="store_true")
     args = parser.parse_args()
     try:
         if args.max_input_bytes <= 0 or args.descriptor.stat().st_size > args.max_input_bytes:
             raise ValueError("descriptor_budget_exceeded")
         descriptor = strict_json(args.descriptor.read_bytes())
         evaluator = Evaluator(args.evaluator, args.evaluator_sha256, args.updater_commit)
-        result = evaluator.evaluate(descriptor, args.max_input_bytes, args.max_depth)
+        evaluate = evaluator.evaluate_capture if args.capture_metadata else evaluator.evaluate
+        result = evaluate(descriptor, args.max_input_bytes, args.max_depth)
         print(json.dumps(result, sort_keys=True, separators=(",", ":")))
         return 0
     except (ValueError, OSError, subprocess.SubprocessError):
