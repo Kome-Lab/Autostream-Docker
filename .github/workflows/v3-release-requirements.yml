@@ -18,7 +18,7 @@ jobs:
       GOTELEMETRY: 'off'
       GOMAXPROCS: '2'
       # Canonical pure evaluator and conformance source; no actuation or release.
-      IU_WS6_UPDATER_COMMIT: '6843a2b2c94cc380d46f9b9dd6fca6f2c3e54c8c'
+      IU_WS6_UPDATER_COMMIT: '3d0df14f1b01fdc32fa5ad21ee7ea912be718c37'
     steps:
       - name: Checkout exact Docker candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
