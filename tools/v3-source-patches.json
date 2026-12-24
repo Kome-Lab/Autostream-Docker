@@ -2,7 +2,7 @@
   "schema": 1,
   "baseline": "5322ed42bba9e29ed39b1e5a09689ec93644c462",
   "new": {
-    ".github/workflows/v3-release-requirements.yml": "46a7d61fd6918ac165cc2b9f5f6539d29c14a9487fa3f0e168afcff253344e35",
+    ".github/workflows/v3-release-requirements.yml": "1a0dc133a184c6237745412654e547794a008f3eb28aad417b910c93601fe43e",
     "docs/v3-release-requirements.md": "87fc065cd30676bd9f3f31f2776d35ff3645637c693d4cd4cd3fac74576611e3",
     "testdata/v3-release-requirements/conformance.json": "f3d92b1af44c2a73084fc33cf176c662d6ccb031d57c5eba445f2b8299022999",
     "tools/check-v3-release-requirements.py": "ad494f795f838809e8a08ebb74a166fafbe743083d1f23ef900198174a18c79a",
@@ -12,7 +12,11 @@
     "tools/ws6-required-tests.txt": "b40a4ba1863e5feef03c9f837160f3b7da30efb8071a44455a4e2c98a1b6758c",
     "tools/tests/test_v3_release_capture_metadata.py": "0e0c0712a22a36f03f06872c0aefac5f7e43fd19e5cf999c4909e83fd246842d",
     "tools/check-v3-feature-evidence.py": "30dd950f52c406b46559bf187d088fae179693e698f1b49e346c86e5d3305fce",
-    "tools/tests/test_v3_feature_evidence.py": "bb2c7c85830e5b4b7b51423664e1ee5ee4051bff341671aab189d9a8a9691be9"
+    "tools/tests/test_v3_feature_evidence.py": "bb2c7c85830e5b4b7b51423664e1ee5ee4051bff341671aab189d9a8a9691be9",
+    "tools/run-v3-feature-evidence-tests.py": "1a0405128bbf865823cf17bd7bae80fd034e83219c780390fc1e1c18727dcf15",
+    "tools/ws6-feature-evidence-required-tests.txt": "361a4722c36547be311359be6aeaeeaef108e8c27a364ac9e026528f829099c4",
+    "tools/tests/test_v3_feature_evidence_cli.py": "871a37e0a5b152cd0b5fd90d5972544a51a69014202ad72c87e6a9025c32960b",
+    "tools/tests/v3_feature_evidence_fixture.py": "be768f75acb66a95316b3206b34e5c36604f64619f5b7385e3424ca5b8fbc1f3"
   },
   "patches": {}
 }
