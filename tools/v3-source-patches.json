@@ -10,7 +10,9 @@
     "tools/run-v3-release-requirements-tests.py": "87645035a8e1a87a1025ba8485f083a91e76c05b66a5d724832c19f134011c9e",
     "tools/tests/test_v3_release_requirements.py": "fdd47d32926a1f191cc057ec949a5a5705c24c9fdeddb1477ef7234a668059bb",
     "tools/ws6-required-tests.txt": "b40a4ba1863e5feef03c9f837160f3b7da30efb8071a44455a4e2c98a1b6758c",
-    "tools/tests/test_v3_release_capture_metadata.py": "0e0c0712a22a36f03f06872c0aefac5f7e43fd19e5cf999c4909e83fd246842d"
+    "tools/tests/test_v3_release_capture_metadata.py": "0e0c0712a22a36f03f06872c0aefac5f7e43fd19e5cf999c4909e83fd246842d",
+    "tools/check-v3-feature-evidence.py": "30dd950f52c406b46559bf187d088fae179693e698f1b49e346c86e5d3305fce",
+    "tools/tests/test_v3_feature_evidence.py": "bb2c7c85830e5b4b7b51423664e1ee5ee4051bff341671aab189d9a8a9691be9"
   },
   "patches": {}
 }
