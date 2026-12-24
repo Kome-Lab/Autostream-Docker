@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "baseline": "5322ed42bba9e29ed39b1e5a09689ec93644c462",
+  "new": {
+    ".github/workflows/v3-release-requirements.yml": "46a7d61fd6918ac165cc2b9f5f6539d29c14a9487fa3f0e168afcff253344e35",
+    "docs/v3-release-requirements.md": "87fc065cd30676bd9f3f31f2776d35ff3645637c693d4cd4cd3fac74576611e3",
+    "testdata/v3-release-requirements/conformance.json": "f3d92b1af44c2a73084fc33cf176c662d6ccb031d57c5eba445f2b8299022999",
+    "tools/check-v3-release-requirements.py": "ad494f795f838809e8a08ebb74a166fafbe743083d1f23ef900198174a18c79a",
+    "tools/check-v3-source-boundary.py": "5f4aabcfdcc2e99e5dff5a27b8ea1602bee7c8d2b074dec90bb47052ae6ebaa6",
+    "tools/run-v3-release-requirements-tests.py": "87645035a8e1a87a1025ba8485f083a91e76c05b66a5d724832c19f134011c9e",
+    "tools/tests/test_v3_release_requirements.py": "fdd47d32926a1f191cc057ec949a5a5705c24c9fdeddb1477ef7234a668059bb",
+    "tools/ws6-required-tests.txt": "b40a4ba1863e5feef03c9f837160f3b7da30efb8071a44455a4e2c98a1b6758c",
+    "tools/tests/test_v3_release_capture_metadata.py": "0e0c0712a22a36f03f06872c0aefac5f7e43fd19e5cf999c4909e83fd246842d"
+  },
+  "patches": {}
+}
