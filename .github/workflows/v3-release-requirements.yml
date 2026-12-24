@@ -65,11 +65,43 @@ jobs:
           python3 tools/check-v3-source-boundary.py
           git diff --exit-code
           git -C ../updater diff --exit-code -- go.mod go.sum
+      - name: Build the pinned feature evidence joiner and run synthetic controls
+        shell: bash
+        env:
+          IU_WS605_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          IU_WS605_EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C docker rev-parse HEAD)" = "$IU_WS605_PR_HEAD"
+          test "$(git -C updater rev-parse HEAD)" = "$IU_WS6_UPDATER_COMMIT"
+          test "$(go env GOVERSION)" = go1.26.5
+          test "$(go env GOOS)" = linux
+          test "$(go env GOARCH)" = amd64
+          test -z "$(git -C updater status --porcelain=v1 --untracked-files=all)"
+          docker_tree="$(git -C docker rev-parse 'HEAD^{tree}')"
+          (cd updater && GOPROXY=off GOSUMDB=off CGO_ENABLED=0 go build -p 1 -trimpath -o "$RUNNER_TEMP/ws605-joiner" ./tools/join-v3-feature-evidence)
+          go version -m "$RUNNER_TEMP/ws605-joiner" | grep -Fx $'\tbuild\tvcs.revision='"$IU_WS6_UPDATER_COMMIT"
+          go version -m "$RUNNER_TEMP/ws605-joiner" | grep -Fx $'\tbuild\tvcs.modified=false'
+          export IU_WS605_JOINER="$RUNNER_TEMP/ws605-joiner"
+          export IU_WS605_JOINER_SHA256="$(sha256sum "$IU_WS605_JOINER" | cut -d ' ' -f 1)"
+          (cd docker && python3 -B tools/run-v3-feature-evidence-tests.py --scope pr-ci \
+            --docker-head "$IU_WS605_PR_HEAD" --docker-tree "$docker_tree" --event-sha "$IU_WS605_EVENT_SHA" \
+            --output "$RUNNER_TEMP/ws605-feature-synthetic-controls.json")
+          test -z "$(git -C updater status --porcelain=v1 --untracked-files=all)"
+          test -z "$(git -C docker status --porcelain=v1 --untracked-files=all)"
       - name: Preserve exact execution evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: iu-ws6-docker-root-events-${{ github.sha }}
           path: ${{ runner.temp }}/ws6-docker-tests.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve synthetic feature control evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: iu-ws605-feature-synthetic-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/ws605-feature-synthetic-controls.json
           if-no-files-found: error
           retention-days: 14
